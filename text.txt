@@ -1,0 +1,50 @@
+import React, { useState, useRef } from "react";
+import "./otp.css";
+
+const Otptracker = () => {
+  const OTP_DIGITS = 6;
+  const [otp, setOtp] = useState(new Array(OTP_DIGITS).fill(""));
+  const inputsRef = useRef([]);
+
+  const handleChange = (e, index) => {
+    const value = e.target.value;
+    if (!/^[0-9]?$/.test(value)) return; // allow only single digit
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+
+    if (value && index < OTP_DIGITS - 1) {
+      inputsRef.current[index + 1].focus();
+    }
+  };
+
+  const handleKeyDown = (e, index) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      inputsRef.current[index - 1].focus();
+    }
+  };
+
+  return (
+    <div className="inner">
+      <h1>OTP Tracker</h1>
+      <p>Track your OTPs in one place</p>
+      <div className="otp-container">
+        {otp.map((data, index) => (
+          <input
+            type="text"
+            name="otp"
+            maxLength="1"
+            key={index}
+            value={data}
+            ref={(el) => (inputsRef.current[index] = el)}
+            onChange={(e) => handleChange(e, index)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+          />
+        ))}
+      </div>
+      <p>Entered OTP: {otp.join("")}</p>
+    </div>
+  );
+};
+
+export default Otptracker;
